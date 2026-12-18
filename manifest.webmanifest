@@ -1,0 +1,21 @@
+{
+  "name": "Instagram投稿メーカー",
+  "short_name": "投稿メーカー",
+  "description": "Instagram投稿文をテンプレートから素早く自動生成・コピーできる個人用Webアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "512x512 192x192 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "social", "utilities"],
+  "lang": "ja"
+}

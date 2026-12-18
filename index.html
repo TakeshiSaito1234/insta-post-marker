@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="投稿メーカー">
+  <meta name="description" content="Instagram投稿文をテンプレートから素早く自動生成・コピーできる個人用Webアプリ">
+  
+  <title>Instagram投稿メーカー</title>
+  
+  <!-- Manifest & Icons -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- App Container -->
+  <div id="app" class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo-area">
+          <div class="logo-icon-wrap">
+            <svg class="logo-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </div>
+          <h1 id="page-title" class="page-title">投稿作成</h1>
+        </div>
+        <div class="header-actions">
+          <button id="btn-theme-toggle" class="icon-btn" title="テーマ切り替え" aria-label="テーマ切り替え">
+            <svg class="theme-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area (Tab Views) -->
+    <main class="app-main">
+      
+      <!-- ==============================================
+           VIEW 1: 投稿作成 (Creator)
+           ============================================== -->
+      <section id="view-create" class="tab-view active">
+        <div class="content-scroll">
+          
+          <!-- 1. テンプレート選択 -->
+          <div class="card section-card">
+            <div class="card-header">
+              <div class="section-title-wrap">
+                <span class="step-badge">1</span>
+                <h2 class="section-title">テンプレート選択</h2>
+              </div>
+              <button id="btn-quick-new-template" class="btn-text-action" title="テンプレート新規作成">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>新規作成</span>
+              </button>
+            </div>
+            
+            <div class="template-select-wrap">
+              <select id="select-template" class="form-select" aria-label="使用するテンプレートを選択">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            
+            <!-- Quick Chips for templates -->
+            <div id="template-chips" class="template-chips-scroll">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- 植物プロフィール自動入力バー (NEW) -->
+          <div class="card section-card plant-autofill-card">
+            <div class="card-header">
+              <div class="section-title-wrap">
+                <span class="plant-badge">🌱</span>
+                <h2 class="section-title">植物プロフィールから自動入力</h2>
+              </div>
+              <button id="btn-quick-new-plant" class="btn-text-action" title="植物プロフィール追加">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>植物登録</span>
+              </button>
+            </div>
+            
+            <div class="plant-select-row">
+              <div class="select-with-clear">
+                <select id="select-plant-profile" class="form-select" aria-label="植物プロフィールを選択">
+                  <option value="">-- 登録植物を選択して自動入力 --</option>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <button id="btn-apply-plant" type="button" class="btn btn-secondary btn-sm" title="選択した植物の情報を入力欄に流し込みます">
+                反映
+              </button>
+            </div>
+            <p class="hint-text mt-1">植物名を選ぶと、原産地・管理番号・メモなどが自動で入力欄に反映されます。</p>
+          </div>
+
+          <!-- 2. 入力フォーム -->
+          <div class="card section-card">
+            <div class="card-header">
+              <div class="section-title-wrap">
+                <span class="step-badge">2</span>
+                <h2 class="section-title">入力フォーム</h2>
+              </div>
+              <div class="form-header-actions">
+                <button id="btn-clear-inputs" class="btn-text-action danger" title="入力内容をクリア">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  <span>クリア</span>
+                </button>
+              </div>
+            </div>
+            
+            <div id="dynamic-form-container" class="dynamic-form-fields">
+              <!-- Dynamic fields injected here -->
+            </div>
+          </div>
+
+          <!-- 3. ハッシュタグ選択 -->
+          <div class="card section-card">
+            <div class="card-header">
+              <div class="section-title-wrap">
+                <span class="step-badge">3</span>
+                <h2 class="section-title">ハッシュタグ選択</h2>
+              </div>
+              <button id="btn-manage-hashtags-jump" class="btn-text-action" title="ハッシュタグ編集">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>管理</span>
+              </button>
+            </div>
+
+            <!-- Preset Hashtag Sets Selection -->
+            <div class="field-group">
+              <label class="field-label">登録済みタグセット（複数選択可）</label>
+              <div id="hashtag-sets-container" class="hashtag-sets-grid">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Manual Hashtag Addition -->
+            <div class="field-group manual-tags-group">
+              <label for="input-manual-tags" class="field-label">個別ハッシュタグの手動追加</label>
+              <div class="input-with-button">
+                <input type="text" id="input-manual-tags" class="form-input" placeholder="#新芽 #ベランダガーデニング (スペース区切り)">
+                <button type="button" id="btn-add-manual-tag" class="btn btn-secondary">追加</button>
+              </div>
+              <div id="active-tags-preview" class="active-tags-pill-wrap">
+                <!-- Shows current combined active tags -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 完成文章プレビュー -->
+          <div class="card section-card preview-card">
+            <div class="card-header">
+              <div class="section-title-wrap">
+                <span class="step-badge">4</span>
+                <h2 class="section-title">投稿文プレビュー</h2>
+              </div>
+              <div class="char-counter-wrap">
+                <span id="char-count" class="char-count-badge">0文字</span>
+              </div>
+            </div>
+
+            <!-- Instagram-style preview container -->
+            <div class="insta-preview-frame">
+              <div class="insta-preview-header">
+                <div class="insta-avatar">🌱</div>
+                <div class="insta-user-info">
+                  <span class="insta-username">your_account</span>
+                  <span class="insta-location">Instagram Preview</span>
+                </div>
+              </div>
+              <div id="text-preview" class="insta-preview-body" tabindex="0">
+                <!-- Live preview text with preserved newlines -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 & 6. アクションボタン -->
+          <div class="action-buttons-container">
+            <button id="btn-copy-post" class="btn btn-primary btn-cta btn-large">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>投稿文をコピー</span>
+            </button>
+            
+            <button id="btn-save-history" class="btn btn-secondary btn-large">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span>履歴に保存</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 2: テンプレート管理 (Templates)
+           ============================================== -->
+      <section id="view-templates" class="tab-view">
+        <div class="content-scroll">
+          
+          <div class="section-intro-bar">
+            <div>
+              <h2 class="view-heading">テンプレート一覧</h2>
+              <p class="view-subheading">変数（{植物名} {原産地} {管理番号} など）を使って自由に本文を作成できます</p>
+            </div>
+            <button id="btn-create-template" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>新規作成</span>
+            </button>
+          </div>
+
+          <div id="templates-list-container" class="cards-grid">
+            <!-- Populated dynamically -->
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 3: 投稿履歴 (History)
+           ============================================== -->
+      <section id="view-history" class="tab-view">
+        <div class="content-scroll">
+          
+          <div class="section-intro-bar">
+            <div>
+              <h2 class="view-heading">投稿履歴</h2>
+              <p class="view-subheading">作成・保存した投稿文をいつでも再コピーできます</p>
+            </div>
+            <button id="btn-clear-all-history" class="btn btn-outline-danger" title="すべての履歴を削除">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>全件削除</span>
+            </button>
+          </div>
+
+          <div id="history-list-container" class="cards-grid">
+            <!-- Populated dynamically -->
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 4: 設定 (Settings)
+           ============================================== -->
+      <section id="view-settings" class="tab-view">
+        <div class="content-scroll">
+          
+          <!-- 植物プロフィール管理セクション (NEW) -->
+          <div class="card settings-card">
+            <div class="settings-card-header">
+              <div class="settings-header-icon">🪴</div>
+              <div class="settings-header-text">
+                <h3 class="settings-group-title">植物プロフィール管理</h3>
+                <p class="settings-group-desc">育てている植物の情報を登録しておくと投稿時にワンタップで自動入力できます</p>
+              </div>
+              <button id="btn-add-plant-profile" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>追加</span>
+              </button>
+            </div>
+
+            <div id="settings-plants-list" class="settings-plants-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- ハッシュタグ管理セクション -->
+          <div class="card settings-card">
+            <div class="settings-card-header">
+              <div class="settings-header-icon">🏷️</div>
+              <div class="settings-header-text">
+                <h3 class="settings-group-title">ハッシュタグ管理</h3>
+                <p class="settings-group-desc">よく使うタグの組み合わせを登録・編集できます</p>
+              </div>
+              <button id="btn-add-hashtag-set" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>追加</span>
+              </button>
+            </div>
+
+            <div id="settings-hashtags-list" class="settings-hashtags-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- バックアップと復元セクション -->
+          <div class="card settings-card">
+            <div class="settings-card-header">
+              <div class="settings-header-icon">💾</div>
+              <div class="settings-header-text">
+                <h3 class="settings-group-title">バックアップと復元</h3>
+                <p class="settings-group-desc">植物・テンプレート・ハッシュタグ・履歴をJSON形式で保存・復元します</p>
+              </div>
+            </div>
+
+            <div class="settings-action-row">
+              <div class="setting-item-info">
+                <strong>バックアップの出力</strong>
+                <p>現在の全データをJSONファイルとしてダウンロードします</p>
+              </div>
+              <button id="btn-export-backup" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>エクスポート</span>
+              </button>
+            </div>
+
+            <div class="settings-action-row">
+              <div class="setting-item-info">
+                <strong>バックアップから復元</strong>
+                <p>保存したJSONファイルを選択してデータを復元します</p>
+              </div>
+              <div>
+                <input type="file" id="input-import-backup" accept=".json,application/json" class="hidden-file-input">
+                <button id="btn-trigger-import" class="btn btn-outline">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>インポート</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- テーマ・表示設定 -->
+          <div class="card settings-card">
+            <div class="settings-card-header">
+              <div class="settings-header-icon">🎨</div>
+              <div class="settings-header-text">
+                <h3 class="settings-group-title">外観・テーマ</h3>
+                <p class="settings-group-desc">画面の表示モードを設定します</p>
+              </div>
+            </div>
+
+            <div class="theme-selector-group">
+              <label class="theme-radio-label">
+                <input type="radio" name="app-theme" value="auto" checked>
+                <span class="theme-radio-btn">自動（端末連動）</span>
+              </label>
+              <label class="theme-radio-label">
+                <input type="radio" name="app-theme" value="light">
+                <span class="theme-radio-btn">ライト</span>
+              </label>
+              <label class="theme-radio-label">
+                <input type="radio" name="app-theme" value="dark">
+                <span class="theme-radio-btn">ダーク</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 危険エリア：データ初期化 -->
+          <div class="card settings-card danger-zone-card">
+            <div class="settings-card-header">
+              <div class="settings-header-icon">⚠️</div>
+              <div class="settings-header-text">
+                <h3 class="settings-group-title text-danger">全データ削除</h3>
+                <p class="settings-group-desc">すべての植物・テンプレート・ハッシュタグ・履歴を初期化します</p>
+              </div>
+            </div>
+
+            <div class="settings-action-row">
+              <div class="setting-item-info">
+                <p>初期状態のテンプレート・ハッシュタグ・植物プロフィールにリセットされます</p>
+              </div>
+              <button id="btn-reset-all-data" class="btn btn-danger">
+                全データ初期化
+              </button>
+            </div>
+          </div>
+
+          <!-- アプリ情報 -->
+          <div class="app-info-footer">
+            <p><strong>Instagram投稿メーカー</strong> v1.1.0</p>
+            <p>植物プロフィール連動・PWA対応Webアプリ</p>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (iOS / Mobile Optimized) -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="view-create" aria-label="投稿作成">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </div>
+        <span class="nav-label">投稿作成</span>
+      </button>
+
+      <button class="nav-item" data-view="view-templates" aria-label="テンプレート管理">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <span class="nav-label">テンプレート</span>
+      </button>
+
+      <button class="nav-item" data-view="view-history" aria-label="投稿履歴">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 14 14"></polyline>
+          </svg>
+        </div>
+        <span class="nav-label">履歴</span>
+      </button>
+
+      <button class="nav-item" data-view="view-settings" aria-label="設定">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <span class="nav-label">設定</span>
+      </button>
+    </nav>
+
+    <!-- ==============================================
+         MODAL: 植物プロフィール作成・編集 (NEW)
+         ============================================== -->
+    <div id="modal-plant" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-plant-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="modal-plant-title" class="modal-title">植物プロフィール編集</h3>
+          <button class="btn-close-modal" data-close-modal="modal-plant" aria-label="閉じる">&times;</button>
+        </div>
+        <form id="form-plant-edit" class="modal-body">
+          <input type="hidden" id="edit-plant-id" value="">
+          
+          <div class="field-group">
+            <label for="edit-plant-name" class="field-label required">植物名</label>
+            <input type="text" id="edit-plant-name" class="form-input" placeholder="例: Plinia longiacuminata" required>
+          </div>
+
+          <div class="field-row-2col">
+            <div class="field-group">
+              <label for="edit-plant-code" class="field-label">管理番号</label>
+              <input type="text" id="edit-plant-code" class="form-input" placeholder="例: PL-001">
+            </div>
+
+            <div class="field-group">
+              <label for="edit-plant-origin" class="field-label">原産地</label>
+              <input type="text" id="edit-plant-origin" class="form-input" placeholder="例: Brazil">
+            </div>
+          </div>
+
+          <div class="field-row-2col">
+            <div class="field-group">
+              <label for="edit-plant-acquire" class="field-label">入手日</label>
+              <input type="text" id="edit-plant-acquire" class="form-input" placeholder="例: 2026/10/15">
+            </div>
+
+            <div class="field-group">
+              <label for="edit-plant-cultivate" class="field-label">栽培開始日</label>
+              <input type="text" id="edit-plant-cultivate" class="form-input" placeholder="例: 2026/10/20">
+            </div>
+          </div>
+
+          <div class="field-row-2col">
+            <div class="field-group">
+              <label for="edit-plant-scientific" class="field-label">学名</label>
+              <input type="text" id="edit-plant-scientific" class="form-input" placeholder="例: Plinia longiacuminata">
+            </div>
+
+            <div class="field-group">
+              <label for="edit-plant-age" class="field-label">樹齢</label>
+              <input type="text" id="edit-plant-age" class="form-input" placeholder="例: 実生2年">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="edit-plant-source" class="field-label">入手先</label>
+            <input type="text" id="edit-plant-source" class="form-input" placeholder="例: 海外輸入種子実生、〇〇ナーセリー">
+          </div>
+
+          <div class="field-group">
+            <label for="edit-plant-memo" class="field-label">メモ・特徴</label>
+            <textarea id="edit-plant-memo" class="form-textarea" rows="3" placeholder="例: ピンク果実タイプ。新葉が赤く美しい。"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" data-close-modal="modal-plant">キャンセル</button>
+            <button type="submit" class="btn btn-primary">保存する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL: テンプレート作成・編集
+         ============================================== -->
+    <div id="modal-template" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-tmpl-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="modal-tmpl-title" class="modal-title">テンプレート編集</h3>
+          <button class="btn-close-modal" data-close-modal="modal-template" aria-label="閉じる">&times;</button>
+        </div>
+        <form id="form-template-edit" class="modal-body">
+          <input type="hidden" id="edit-tmpl-id" value="">
+          
+          <div class="field-group">
+            <label for="edit-tmpl-name" class="field-label required">テンプレート名</label>
+            <input type="text" id="edit-tmpl-name" class="form-input" placeholder="例: 植物紹介" required>
+          </div>
+
+          <div class="field-group">
+            <div class="label-with-hint">
+              <label for="edit-tmpl-content" class="field-label required">テンプレート本文</label>
+              <span class="hint-text">{変数名} で入力欄が自動生成されます</span>
+            </div>
+            
+            <!-- Quick insert variable helper tags -->
+            <div class="var-helper-toolbar">
+              <span class="helper-label">変数挿入:</span>
+              <button type="button" class="btn-var-tag" data-insert-var="{植物名}">+ {植物名}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{原産地}">+ {原産地}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{管理番号}">+ {管理番号}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{樹齢}">+ {樹齢}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{学名}">+ {学名}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{入手日}">+ {入手日}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{メモ}">+ {メモ}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{コメント}">+ {コメント}</button>
+              <button type="button" class="btn-var-tag" data-insert-var="{ハッシュタグ}">+ {ハッシュタグ}</button>
+            </div>
+
+            <textarea id="edit-tmpl-content" class="form-textarea tmpl-editor-textarea" rows="10" placeholder="🌱 {植物名}&#10;&#10;🌍 Origin：{原産地}&#10;🏷️ 管理番号：{管理番号}&#10;📅 Age：{樹齢}&#10;&#10;📝 {コメント}&#10;&#10;{ハッシュタグ}" required></textarea>
+          </div>
+
+          <div class="detected-vars-preview">
+            <span class="preview-label">検出された変数:</span>
+            <div id="detected-vars-list" class="detected-vars-pill-wrap">
+              <span class="no-vars-text">変数がありません</span>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" data-close-modal="modal-template">キャンセル</button>
+            <button type="submit" class="btn btn-primary">保存する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL: ハッシュタグセット作成・編集
+         ============================================== -->
+    <div id="modal-hashtag" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-hashtag-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="modal-hashtag-title" class="modal-title">ハッシュタグセット編集</h3>
+          <button class="btn-close-modal" data-close-modal="modal-hashtag" aria-label="閉じる">&times;</button>
+        </div>
+        <form id="form-hashtag-edit" class="modal-body">
+          <input type="hidden" id="edit-hashtag-id" value="">
+          
+          <div class="field-group">
+            <label for="edit-hashtag-name" class="field-label required">セット名</label>
+            <input type="text" id="edit-hashtag-name" class="form-input" placeholder="例: Plinia用" required>
+          </div>
+
+          <div class="field-group">
+            <label for="edit-hashtag-tags" class="field-label required">ハッシュタグ（スペースまたは改行区切り）</label>
+            <textarea id="edit-hashtag-tags" class="form-textarea" rows="4" placeholder="#Plinia #Jaboticaba #熱帯果樹 #植物育成" required></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" data-close-modal="modal-hashtag">キャンセル</button>
+            <button type="submit" class="btn btn-primary">保存する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL: 汎用確認ダイアログ (Confirm Modal)
+         ============================================== -->
+    <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-dialog modal-dialog-sm">
+        <div class="modal-header">
+          <h3 id="confirm-modal-title" class="modal-title">確認</h3>
+          <button class="btn-close-modal" id="btn-confirm-cancel-x" aria-label="閉じる">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-modal-message" class="confirm-message">よろしいですか？</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-confirm-cancel" class="btn btn-outline">キャンセル</button>
+          <button type="button" id="btn-confirm-ok" class="btn btn-danger">実行する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification (Top/Bottom popup) -->
+    <div id="toast-notification" class="toast-container hidden" role="alert" aria-live="assertive">
+      <div class="toast-content">
+        <span class="toast-icon">✓</span>
+        <span id="toast-message" class="toast-text">コピーしました！</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
